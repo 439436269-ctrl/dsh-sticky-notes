@@ -122,6 +122,104 @@ test("previewOf collapses whitespace and shortens long bodies", async () => {
   assert.ok(exports.previewOf(long).endsWith("…"));
 });
 
+test("parseInlineMarkdown turns common inline Markdown into formatting tokens", async () => {
+  const exports = await loadBundle();
+  const tokens = exports.parseInlineMarkdown("~~done~~ **重点** *斜体* `code` [文档](https://example.com/a)");
+  assert.deepEqual(tokens, [
+    { type: "del", children: [{ type: "text", value: "done" }] },
+    { type: "text", value: " " },
+    { type: "strong", children: [{ type: "text", value: "重点" }] },
+    { type: "text", value: " " },
+    { type: "em", children: [{ type: "text", value: "斜体" }] },
+    { type: "text", value: " " },
+    { type: "code", value: "code" },
+    { type: "text", value: " " },
+    { type: "link", href: "https://example.com/a", children: [{ type: "text", value: "文档" }] }
+  ]);
+});
+
+test("inline Markdown only links safe protocols and leaves HTML as plain text", async () => {
+  const exports = await loadBundle();
+  const raw = "[x](javascript:alert(1)) <script>alert(1)</script>";
+  const tokens = exports.parseInlineMarkdown(raw);
+  assert.equal(tokens.some((token) => token.type === "link"), false);
+  assert.equal(tokens.map((token) => token.value ?? "").join(""), raw);
+  assert.equal(exports.parseInlineMarkdown("[x](https://example.com)")[0].href, "https://example.com");
+  assert.equal(exports.parseInlineMarkdown("[x](mailto:a@example.com)")[0].href, "mailto:a@example.com");
+  assert.equal(
+    exports.parseInlineMarkdown("\\*not italic\\*").map((token) => token.value ?? "").join(""),
+    "*not italic*"
+  );
+});
+
+test("parseMarkdown handles headings, lists, task items, quotes, fences and rules", async () => {
+  const exports = await loadBundle();
+  const blocks = exports.parseMarkdown(
+    "# 标题\n\n- 第一项\n- ~~旧项~~\n\n1. one\n2. two\n\n> 引用 **重点**\n\n```js\nconst x = 1;\n```\n\n---\n\n- [ ] 待办\n- [x] 完成"
+  );
+  assert.equal(blocks[0].type, "heading");
+  assert.equal(blocks[0].level, 1);
+  assert.equal(blocks[0].tokens[0].value, "标题");
+  assert.equal(blocks[1].type, "list");
+  assert.equal(blocks[1].ordered, false);
+  assert.equal(blocks[1].items.length, 2);
+  assert.equal(blocks[1].items[1].tokens[0].type, "del");
+  assert.equal(blocks[2].type, "list");
+  assert.equal(blocks[2].ordered, true);
+  assert.equal(blocks[2].items.length, 2);
+  assert.equal(blocks[3].type, "blockquote");
+  assert.equal(blocks[3].children[0].type, "paragraph");
+  assert.equal(blocks[3].children[0].tokens[1].type, "strong");
+  assert.equal(blocks[4].type, "code");
+  assert.equal(blocks[4].value, "const x = 1;");
+  assert.equal(blocks[5].type, "hr");
+  assert.equal(blocks[6].type, "list");
+  assert.equal(blocks[6].items[0].checked, false);
+  assert.equal(blocks[6].items[1].checked, true);
+});
+
+test("markdownPreviewTokens flattens blocks, keeps formatting and truncates", async () => {
+  const exports = await loadBundle();
+  const plain = (tokens) =>
+    tokens.map((token) => (Array.isArray(token.children) ? plain(token.children) : token.value ?? "")).join("");
+  const preview = exports.markdownPreviewTokens("# 标题\n\n- **一项**\n- [x] 完成\n\n> 引用");
+  assert.equal(preview[0].type, "text");
+  assert.equal(plain(preview), "标题 • 一项 ☑ 完成 引用");
+  assert.ok(preview.some((token) => token.type === "strong"));
+  const long = exports.markdownPreviewTokens("~~" + "x".repeat(300) + "~~");
+  assert.equal(long[0].type, "del");
+  assert.equal(plain(long).length, 181);
+  assert.ok(plain(long).endsWith("…"));
+});
+
+test("applyMarkdownFormat wraps selections and toggles line prefixes", async () => {
+  const exports = await loadBundle();
+  const t = (key) =>
+    ({ mdPlaceholderBold: "粗体", mdPlaceholderStrike: "删除线", mdPlaceholderLink: "链接文字" })[key] ?? key;
+  assert.deepEqual(exports.applyMarkdownFormat("hello world", 6, 11, "strike", t), {
+    value: "hello ~~world~~",
+    start: 8,
+    end: 13
+  });
+  assert.deepEqual(exports.applyMarkdownFormat("hello ", 6, 6, "bold", t), {
+    value: "hello **粗体**",
+    start: 8,
+    end: 10
+  });
+  assert.deepEqual(exports.applyMarkdownFormat("click", 0, 5, "link", t), {
+    value: "[click](https://)",
+    start: 1,
+    end: 6
+  });
+  const heading = exports.applyMarkdownFormat("item1\nitem2", 0, 11, "heading", t);
+  assert.equal(heading.value, "## item1\n## item2");
+  assert.equal(heading.start, 0);
+  assert.equal(heading.end, heading.value.length);
+  assert.equal(exports.applyMarkdownFormat(heading.value, 0, heading.value.length, "heading", t).value, "item1\nitem2");
+  assert.equal(exports.applyMarkdownFormat("one\ntwo", 2, 2, "bullet", t).value, "- one\ntwo");
+  assert.equal(exports.applyMarkdownFormat("one\ntwo", 0, 7, "quote", t).value, "> one\n> two");
+});
+
 test("filterNotes and sortNotes match the host rules", async () => {
   const exports = await loadBundle();
   const notes = [

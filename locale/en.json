@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Sticky Notes",
-    "description": "A tiled notes board in the sidebar: colours, pins, search and colour filters, a trash with restore, Markdown export, and note_* tools that read and write the same notes."
+    "description": "A tiled notes board in the sidebar: colours, pins, search and colour filters, a trash with restore, a Markdown editor with formatting toolbar and live preview (strikethrough, bold, italic, code, links, lists), inline formatting on cards, Markdown export, and note_* tools that read and write the same notes."
   },
   "panel": {
     "title": "Notes"

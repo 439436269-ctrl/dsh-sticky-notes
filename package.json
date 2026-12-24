@@ -1,7 +1,7 @@
 {
   "name": "@vfvrpq/dsh-sticky-notes",
-  "version": "0.2.4",
-  "description": "[DSH 0.4.0-alpha.1 ✓] Colour-coded sticky notes on the Harness sidebar: a tiled board with per-row density, pin, search, colour filters, a trash with restore, Markdown export, and note_* tools that read and write the same notes.",
+  "version": "0.2.5",
+  "description": "[DSH 0.4.0-alpha.1 ✓] Colour-coded sticky notes on the Harness sidebar: a tiled board with per-row density, pin, search, colour filters, a trash with restore, a Markdown editor with formatting toolbar and live preview (strikethrough, bold, italic, code, links, lists), inline formatting on cards, Markdown export, and note_* tools that read and write the same notes.",
   "type": "module",
   "license": "MIT",
   "author": "439436269-ctrl",

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.5
+
+The Markdown release.
+
+- **Markdown editor** — the note body now opens in a raw Markdown editor beside a
+  live preview. The body stored in the note is unchanged (still plain text), so
+  existing notes and `note_*` tools keep working.
+- **Formatting toolbar** — bold, italic, strikethrough, inline code, links,
+  headings, bulleted lists and quotes wrap the current selection or insert a
+  placeholder; line prefixes toggle when applied again.
+- **Live preview** — headings, paragraphs, bold, italic, `~~strikethrough~~`,
+  inline code, fenced code, links (http/https/mailto only), unordered and ordered
+  lists, task lists, blockquotes and horizontal rules render as you type.
+- **Formatted cards** — the board preview renders inline Markdown too, so
+  `~~finished~~` shows as struck-through text on the card itself. The preview
+  keeps its 180-character limit.
+- **Safe by construction** — Markdown becomes React elements, never raw HTML;
+  raw HTML stays visible as literal text and unsafe link protocols are not
+  turned into links.
+
 ## 0.2.0
 
 The board release.

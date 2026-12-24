@@ -12,9 +12,14 @@ assistant works the same notes.
 - **Pin** — pinned notes stay on top and carry a small pin mark.
 - **Trash** — deleting moves a note to the trash tab, where it can be restored,
   deleted for good, or emptied all at once. The toast carries an undo.
-- **Editor** — click a card for a dialog with title, body, colour swatches, pin toggle,
-  character count, copy, duplicate, archive/restore and permanent delete. Typing saves
-  itself ~0.55 s after the last keystroke.
+- **Markdown editor** — click a card for a dialog with title, Markdown body, colour
+  swatches, pin toggle, character count, copy, duplicate, archive/restore and permanent
+  delete. The body supports `**bold**`, `*italic*`, `~~strikethrough~~`, `` `code` ``,
+  `[links](https://…)` (http/https/mailto only), headings, lists, task lists,
+  blockquotes, fenced code and horizontal rules. A formatting toolbar wraps the
+  selection, a live preview sits beside the source, and the board card renders inline
+  formatting such as strikethrough too. Title stays plain text. Typing saves itself
+  ~0.55 s after the last keystroke.
 - **Search, sort, export** — text search over title and body, sort by recently updated /
   created / title, and one-click Markdown export of the whole board.
 - **Shortcuts** — `Ctrl/Cmd+N` new note, `Ctrl/Cmd+F` focus search, `Escape` close.
@@ -97,9 +102,10 @@ node --test test/*.test.js
 ```
 
 `notes.test.js` covers the pure shaping, colour, pin, trash and ordering rules,
-`route.test.js` every HTTP branch, `client.test.js` the bundle's registrations and its
-filter/sort copy, and `adapter.test.js` mounts the real `lib/` against stub Harness
-packages to prove `apply()` wires the domain, route, tools and disposal together.
+`route.test.js` every HTTP branch, `client.test.js` the bundle's registrations, its
+filter/sort copy and the Markdown parser / toolbar helpers, and `adapter.test.js` mounts
+the real `lib/` against stub Harness packages to prove `apply()` wires the domain,
+route, tools and disposal together.
 
 A real browser pass needs a web host: boot one against an isolated profile, then drive it.
 
