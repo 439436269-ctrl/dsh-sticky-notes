@@ -1,5 +1,47 @@
 # Verification record — @vfvrpq/dsh-sticky-notes
 
+## 0.2.6 — Markdown preview and formatting toolbar (2026-12-24)
+
+Published coordinates:
+
+- npm `@vfvrpq/dsh-sticky-notes@0.2.6` — `dist-tags.latest = 0.2.6`, tarball sha1
+  `bab0e32df169dd61dfbae0733395b2586eb96ac2` (identical to the local pnpm pack, 17 files);
+  `engines.dsh` includes `^0.4.0-alpha.1` and `dsh.compatibility` marks 0.4.0-alpha.1 compatible.
+- repository `github.com/439436269-ctrl/dsh-sticky-notes`, `main` `e03b688`, tag `v0.2.6`,
+  CI run `51524408359` success.
+- own index `dsh-plugins-index`: 25 plugins / 182 versions, sticky-notes latest 0.2.6
+  (index commit `97648fb`), Pages JSON verified at 0.2.6.
+- desktop profile upgraded from 0.2.4 to 0.2.6 through `plugin_manager`; the fresh
+  `list_plugins` result shows `include:sticky-notes` enabled and `fiberPhase: active`.
+
+### L1 — 38 tests
+
+```
+node --test test/*.test.js
+# tests 38   pass 38   fail 0
+```
+
+The new client tests cover inline bold / italic / strikethrough / inline code / safe links,
+raw HTML left as text, unsafe link protocols not linked, headings, ordered and unordered
+lists, task items, blockquotes, fenced code, horizontal rules, card-preview flattening and
+truncation, wrapping and toggling toolbar actions, and the adapter assertions for the updated
+`note_create` / `note_update` Markdown descriptions.
+
+### L3 — Markdown browser end to end (0.2.6)
+
+Fresh isolated web profile, sticky-notes installed from the 0.2.6 tarball, cleared notes
+store, headless Chrome at 1500×950, zero plugin console or page errors. Through the UI:
+
+- live preview contains `h1` “本周计划”, `del` “删除这段”, `strong` “重点”, `em` “斜体”,
+  code “code”, both task checkboxes `[true, false]`, a blockquote and a link with
+  `href="https://example.com"`, `target="_blank"`, `rel="noopener noreferrer"`;
+- selecting `world` in `hello world` and pressing the 删除线 toolbar button yields
+  `hello ~~world~~`, restores the selection to `[8, 13]`, shows a `<del>` preview and saves;
+- after Escape the two board cards contain `<del>` / `<strong>` / `<em>` elements and no
+  raw `~~` or `**` markers;
+- reload restores both notes: the card still has the strikethrough, the editor textarea still
+  returns the original raw Markdown, and the preview still renders `<del>`.
+
 ## 0.2.0 — tiled colour board (2026-11-04)
 
 Published coordinates:
@@ -137,4 +179,3 @@ text in a dark run.
   (`zmm863-commits/dsh-sticky-notes@1.0.3`), which is why this package ships scoped.
 - The repository's generated `README.md` (3.2 MB, maintainer-side) was not fetched after the merge,
   so the rendered table line is unverified; the authoritative entry file on `main` is.
-
