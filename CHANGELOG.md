@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6
+
+- Clarify the `note_create` and `note_update` body descriptions: note bodies are
+  Markdown and render with the same live preview and card formatting. No behaviour
+  change since 0.2.5.
+
 ## 0.2.5
 
 The Markdown release.

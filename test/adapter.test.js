@@ -161,8 +161,11 @@ test("apply registers the route, four tools, and publishes the path to the page"
     const createParams = tools[0].parameters;
     assert.ok(Array.isArray(createParams.color.enum) && createParams.color.enum.includes("amber"));
     assert.equal(createParams.pinned.type, "boolean");
+    assert.ok(createParams.body.description.includes("Markdown"));
+    assert.ok(createParams.body.description.includes("~~strikethrough~~"));
     const listParams = tools[1].parameters;
     assert.equal(listParams.includeArchived.type, "boolean");
+    assert.ok(tools[2].parameters.body.description.includes("Markdown"));
     assert.equal(tools[3].parameters.permanent.type, "boolean");
 
     assert.ok(effects.some((entry) => entry.label === "sticky-notes: notes route"));
